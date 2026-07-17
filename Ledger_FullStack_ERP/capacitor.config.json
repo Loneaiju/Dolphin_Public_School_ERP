@@ -1,0 +1,9 @@
+{
+  "appId": "com.dolphinpublicschool.magam.erp",
+  "appName": "Dolphin Public School Magam",
+  "webDir": "public",
+  "server": {
+    "url": "https://ledger-school-erp.onrender.com",
+    "cleartext": false
+  }
+}

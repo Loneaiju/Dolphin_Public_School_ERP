@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title id="documentTitle">Ledger — School ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#16263B;
+    --ink-2:#223650;
+    --parchment:#EEF1EE;
+    --card:#FFFFFF;
+    --brass:#B8863E;
+    --brass-light:#E8D5B0;
+    --sage:#4C6B54;
+    --sage-light:#E1EAE2;
+    --clay:#A6432E;
+    --clay-light:#F3DFDA;
+    --line:#D9DDE2;
+    --text:#20242B;
+    --text-dim:#6B7480;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--parchment);
+    color:var(--text);
+    display:flex;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Source Serif 4',serif; margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* Sidebar */
+  #sidebar{
+    width:230px;
+    background:var(--ink);
+    color:#EDEFF3;
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+    padding:22px 0;
+  }
+  .seal{
+    width:44px;height:44px;border-radius:50%;
+    border:2px solid var(--brass);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Serif 4',serif;font-weight:700;font-size:18px;
+    color:var(--brass);
+    margin:0 auto 6px auto;
+  }
+  .brand{
+    text-align:center;
+    padding-bottom:18px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:10px;
+  }
+  .brand .school-name{font-size:15px;font-weight:600;letter-spacing:0.02em;}
+  .brand .tag{font-size:10px;color:#9AA6B8;letter-spacing:0.14em;text-transform:uppercase;margin-top:2px;}
+
+  nav{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px;}
+  .navtab{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;
+    border-radius:3px 8px 8px 3px;
+    color:#C7CEDB;
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:500;
+    border-left:3px solid transparent;
+    position:relative;
+    transition:background 0.15s;
+  }
+  .navtab:hover{background:rgba(255,255,255,0.05);}
+  .navtab.active{
+    background:var(--ink-2);
+    color:#fff;
+    border-left:3px solid var(--brass);
+  }
+  .navtab .ic{width:16px;text-align:center;font-size:14px;}
+  .sidebar-foot{
+    padding:14px 18px 4px 18px;
+    font-size:10.5px;
+    color:#7C879C;
+    border-top:1px solid rgba(255,255,255,0.12);
+    line-height:1.5;
+  }
+
+  /* Main */
+  #main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden;}
+  #topbar{
+    padding:16px 30px;
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    background:var(--card);
+  }
+  #topbar h2{font-size:20px;color:var(--ink);}
+  #topbar .date{font-size:12px;color:var(--text-dim);}
+  #content{flex:1;overflow-y:auto;padding:26px 30px 60px 30px;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:18px 20px;
+  }
+  .card + .card{margin-top:16px;}
+  .row{display:flex;gap:16px;flex-wrap:wrap;}
+  .col{flex:1;min-width:220px;}
+
+  .stat{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--brass);
+    border-radius:6px;
+    padding:14px 16px;
+    flex:1;min-width:160px;
+  }
+  .stat .n{font-family:'Source Serif 4',serif;font-size:26px;font-weight:700;color:var(--ink);}
+  .stat .l{font-size:11.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;
+    color:var(--text-dim);font-weight:600;
+    padding:8px 10px;border-bottom:2px solid var(--ink);
+  }
+  tbody td{padding:9px 10px;border-bottom:1px solid var(--line);}
+  tbody tr:hover{background:#FAFBFA;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--ink);color:#fff;border:none;
+    padding:8px 14px;border-radius:5px;font-size:13px;font-weight:600;
+    cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .btn:hover{background:var(--ink-2);}
+  .btn.brass{background:var(--brass);}
+  .btn.brass:hover{background:#a37536;}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .btn.ghost:hover{background:#f2f3f1;}
+  .btn.sm{padding:5px 10px;font-size:12px;}
+  .btn.danger{background:var(--clay);}
+  .btn.danger:hover{background:#8a3626;}
+
+  input,select{
+    font-family:'Inter',sans-serif;font-size:13px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:5px;
+    background:#fff;color:var(--text);
+  }
+  input:focus,select:focus{outline:2px solid var(--brass-light);border-color:var(--brass);}
+  label{font-size:11.5px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:4px;}
+  .field{margin-bottom:10px;}
+
+  .pill{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;}
+  .pill.green{background:var(--sage-light);color:var(--sage);}
+  .pill.red{background:var(--clay-light);color:var(--clay);}
+  .pill.amber{background:var(--brass-light);color:#8a5f24;}
+  .pill.gray{background:#E5E7EA;color:#5A6270;}
+
+  .sectiontitle{
+    font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--brass);
+    font-weight:700;margin-bottom:10px;
+  }
+  .empty{color:var(--text-dim);font-size:13px;padding:20px 0;text-align:center;}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(22,38,59,0.45);
+    display:flex;align-items:center;justify-content:center;z-index:50;
+  }
+  .modal{
+    background:#fff;border-radius:10px;padding:24px;width:420px;max-width:90vw;
+    max-height:85vh;overflow-y:auto;
+    box-shadow:0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal h3{font-size:17px;margin-bottom:16px;color:var(--ink);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#C9CDD3;border-radius:4px;}
+  .notice{font-size:11.5px;color:var(--text-dim);background:var(--sage-light);border-radius:6px;padding:8px 12px;margin-bottom:14px;}
+  a.linklike{color:var(--brass);cursor:pointer;font-weight:600;font-size:12.5px;}
+  .avatar{
+    width:30px;height:30px;border-radius:50%;background:var(--brass-light);color:#8a5f24;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Source Serif 4',serif;
+  }
+
+
+  /* Authentication */
+  #authApp{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    background:
+      radial-gradient(circle at top left, rgba(184,134,62,.18), transparent 34%),
+      linear-gradient(135deg, #16263B 0%, #223650 52%, #EEF1EE 52%, #EEF1EE 100%);
+  }
+  .auth-shell{
+    width:min(980px,100%);min-height:590px;
+    display:grid;grid-template-columns:1.05fr .95fr;
+    background:#fff;border-radius:18px;overflow:hidden;
+    box-shadow:0 28px 80px rgba(0,0,0,.3);
+  }
+  .auth-brand{
+    background:linear-gradient(160deg,var(--ink),#29415f);
+    color:#fff;padding:52px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .auth-brand .seal{margin:0 0 18px 0;width:62px;height:62px;font-size:24px;}
+  .auth-brand h1{font-size:38px;line-height:1.05;margin-bottom:14px;}
+  .auth-brand p{color:#c7d0dc;line-height:1.7;font-size:14px;max-width:420px;}
+  .auth-points{display:grid;gap:12px;margin-top:32px;}
+  .auth-point{display:flex;gap:10px;align-items:center;color:#dbe2ea;font-size:13px;}
+  .auth-point span:first-child{color:var(--brass);font-weight:700;}
+  .auth-form-wrap{padding:48px 44px;display:flex;align-items:center;}
+  .auth-form-box{width:100%;max-width:390px;margin:auto;}
+  .auth-kicker{font-size:11px;color:var(--brass);text-transform:uppercase;letter-spacing:.14em;font-weight:700;margin-bottom:8px;}
+  .auth-form-box h2{font-size:30px;color:var(--ink);margin-bottom:8px;}
+  .auth-sub{font-size:13px;color:var(--text-dim);margin-bottom:24px;line-height:1.55;}
+  .auth-field{margin-bottom:14px;}
+  .auth-field input{width:100%;padding:11px 12px;}
+  .auth-password-row{position:relative;}
+  .auth-password-row input{padding-right:72px;}
+  .toggle-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--brass);font-weight:700;font-size:11px;cursor:pointer;}
+  .auth-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px;}
+  .remember{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim);}
+  .remember input{width:auto;}
+  .auth-submit{width:100%;justify-content:center;padding:11px 16px;}
+  .auth-switch{text-align:center;font-size:12.5px;color:var(--text-dim);margin-top:18px;}
+  .auth-message{display:none;padding:10px 12px;border-radius:6px;margin-bottom:14px;font-size:12.5px;line-height:1.45;}
+  .auth-message.error{display:block;background:var(--clay-light);color:var(--clay);}
+  .auth-message.success{display:block;background:var(--sage-light);color:var(--sage);}
+  .auth-demo-note{font-size:10.5px;color:#9aa3ad;text-align:center;margin-top:16px;line-height:1.5;}
+  #appUser{padding:12px 14px;margin:0 10px 0;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:var(--ink-2);}
+.sidebar-foot{margin-top:auto;}
+  #appUserName{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #appUserEmail{font-size:10.5px;color:#9AA6B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  #logoutBtn{width:100%;margin-top:9px;background:transparent;color:#d8dee8;border:1px solid rgba(255,255,255,.15);font-size:11px;padding:6px 8px;}
+  #logoutBtn:hover{background:rgba(255,255,255,.07);}
+  body.auth-locked #sidebar, body.auth-locked #main{display:none;}
+  body:not(.auth-locked) #authApp{display:none;}
+  @media(max-width:760px){
+    #authApp{padding:12px;background:var(--parchment);}
+    .auth-shell{grid-template-columns:1fr;min-height:auto;}
+    .auth-brand{padding:30px;}
+    .auth-brand h1{font-size:29px;}
+    .auth-points{display:none;}
+    .auth-form-wrap{padding:32px 24px;}
+    #sidebar{width:205px;}
+  }
+
+
+  /* Final premium polish */
+  body{background:linear-gradient(135deg,#eef1ee 0%,#f8f9f7 100%);}
+  #sidebar{
+    width:248px;
+    padding:20px 0 14px;
+    background:linear-gradient(180deg,#132238 0%,#182b43 55%,#102034 100%);
+    box-shadow:10px 0 32px rgba(16,32,52,.13);
+    position:relative;
+    overflow:hidden;
+  }
+  #sidebar:before{
+    content:"";position:absolute;inset:0 0 auto 0;height:170px;
+    background:radial-gradient(circle at 50% -20%,rgba(184,134,62,.28),transparent 68%);
+    pointer-events:none;
+  }
+  .brand{position:relative;padding:4px 18px 20px;margin-bottom:8px;}
+  .brand .seal{
+    width:54px;height:54px;font-size:21px;margin-bottom:9px;
+    background:rgba(184,134,62,.08);box-shadow:0 0 0 5px rgba(184,134,62,.08);
+  }
+  .brand .school-name{font-size:17px;font-weight:700;color:#fff;}
+  .brand .tag{margin-top:5px;color:#aeb9c8;}
+  nav{padding:8px 12px 10px;gap:4px;overflow-y:auto;}
+  .navtab{padding:10px 12px;border-radius:9px;border-left:0;transition:all .18s ease;}
+  .navtab:hover{background:rgba(255,255,255,.075);transform:translateX(2px);}
+  .navtab.active{
+    background:linear-gradient(90deg,rgba(184,134,62,.24),rgba(184,134,62,.08));
+    color:#fff;border-left:0;box-shadow:inset 3px 0 0 var(--brass),0 7px 18px rgba(0,0,0,.10);
+  }
+  .navtab .ic{
+    width:27px;height:27px;border-radius:7px;display:grid;place-items:center;
+    background:rgba(255,255,255,.055);font-size:13px;
+  }
+  .navtab.active .ic{background:var(--brass);color:#fff;}
+  #appUser{
+    margin:8px 12px 0;padding:12px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.055);border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.12);
+  }
+  .user-summary{display:flex;align-items:center;gap:10px;min-width:0;}
+  #appUserAvatar{
+    width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-family:'Source Serif 4',serif;font-weight:700;
+    background:linear-gradient(135deg,var(--brass),#d0a35d);box-shadow:0 5px 14px rgba(184,134,62,.28);
+  }
+  .user-copy{min-width:0;flex:1;}
+  #appUserName{font-size:12.5px;}
+  #appUserEmail{font-size:10px;margin-top:3px;}
+  .online-state{display:flex;align-items:center;gap:5px;color:#9fb5a6;font-size:9.5px;margin-top:4px;}
+  .online-state:before{content:"";width:6px;height:6px;border-radius:50%;background:#71b37e;box-shadow:0 0 0 3px rgba(113,179,126,.12);}
+  #logoutBtn{border-radius:8px;margin-top:10px;padding:7px 9px;}
+  .sidebar-foot{margin-top:10px;padding:11px 18px 0;text-align:center;color:#7f8ca0;}
+  #topbar{padding:18px 30px;box-shadow:0 5px 20px rgba(22,38,59,.045);z-index:2;}
+  #topbar h2{font-size:22px;}
+  #content{padding:28px 32px 60px;}
+  .card,.stat{box-shadow:0 8px 24px rgba(22,38,59,.055);transition:transform .18s ease,box-shadow .18s ease;}
+  .card:hover,.stat:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(22,38,59,.08);}
+  .stat{border-left-width:5px;}
+  .btn{border-radius:7px;box-shadow:0 5px 12px rgba(22,38,59,.12);transition:all .18s ease;}
+  .btn:hover{transform:translateY(-1px);}
+  @media(max-width:760px){
+    #sidebar{width:210px;}
+    #content{padding:20px 18px 50px;}
+    #topbar{padding:15px 18px;}
+  }
+
+
+  .brand-logo{width:min(100%,390px);max-height:150px;object-fit:cover;object-position:top left;border-radius:14px;margin-bottom:20px;box-shadow:0 14px 36px rgba(0,0,0,.25)}
+  .sidebar-logo{width:82px;height:54px;object-fit:cover;object-position:top left;border-radius:10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.18)}
+  .achievement-card{padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+</style>
+</head>
+<body class="auth-locked">
+
+<div id="authApp" aria-live="polite">
+  <div class="auth-shell">
+    <section class="auth-brand">
+      <div>
+        <img class="brand-logo" src="assets/dolphin-dashboard-reference.png" alt="Dolphin Public School Magam logo">
+        <h1 id="authSchoolName">Dolphin Public School Magam</h1>
+        <p>Manage students, attendance, fees, exams, staff, timetables, and library records from one organized workspace.</p>
+        <div class="auth-points">
+          <div class="auth-point"><span>✓</span><span>Simple school administration dashboard</span></div>
+          <div class="auth-point"><span>✓</span><span>Protected access with login sessions</span></div>
+          <div class="auth-point"><span>✓</span><span>Responsive design for desktop and mobile</span></div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:#91a0b1;margin:0;">School Administration Portal</p>
+    </section>
+
+    <section class="auth-form-wrap">
+      <div class="auth-form-box">
+        <div id="authMessage" class="auth-message"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="auth-kicker">Welcome back</div>
+          <h2>Sign in</h2>
+          <div class="auth-sub">Enter your account details to open the ERP dashboard.</div>
+          <div class="auth-field"><label>Email or Parent Phone Number</label><input id="loginEmail" type="text" autocomplete="username" placeholder="admin@school.com or 9876543210" required></div>
+          <div class="auth-field"><label>Password</label><div class="auth-password-row"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required><button type="button" class="toggle-password" data-target="loginPassword">SHOW</button></div></div>
+          <div class="auth-actions"><label class="remember"><input id="rememberMe" type="checkbox"> Remember me</label><a class="linklike" data-auth-view="forgot">Forgot password?</a></div>
+          <button class="btn brass auth-submit" type="submit">Sign In</button>
+          <div class="auth-switch">New user? <a class="linklike" data-auth-view="signup">Sign up</a></div>
+        </form>
+
+        <form id="signupForm" novalidate hidden>
+          <div class="auth-kicker">Create account</div>
+          <h2>Sign up</h2>
+          <div class="auth-sub">Create the first administrator account for your school workspace.</div>
+          <div class="auth-field"><label>School Name</label><input id="signupSchool" type="text" placeholder="Your School Name" required></div>
+          <div class="auth-field"><label>Administrator Name</label><input id="signupName" type="text" autocomplete="name" placeholder="School Administrator" required></div>
+          <div class="auth-field"><label>Email Address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="admin@school.com" required></div>
+          <div class="auth-field"><label>Password</label><div class="auth-password-row"><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required><button type="button" class="toggle-password" data-target="signupPassword">SHOW</button></div></div>
+          <div class="auth-field"><label>Confirm Password</label><input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Repeat password" required></div>
+          <button class="btn brass auth-submit" type="submit">Create Account</button>
+          <div class="auth-switch">Already registered? <a class="linklike" data-auth-view="login">Sign in</a></div>
+        </form>
+
+        <form id="forgotForm" novalidate hidden>
+          <div class="auth-kicker">Account recovery</div>
+          <h2>Reset password</h2>
+          <div class="auth-sub">Verify your registered email and choose a new password.</div>
+          <div class="auth-field"><label>Registered Email</label><input id="forgotEmail" type="email" autocomplete="email" required></div>
+          <div class="auth-field"><label>New Password</label><div class="auth-password-row"><input id="forgotPassword" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required><button type="button" class="toggle-password" data-target="forgotPassword">SHOW</button></div></div>
+          <button class="btn brass auth-submit" type="submit">Update Password</button>
+          <div class="auth-switch"><a class="linklike" data-auth-view="login">← Back to sign in</a></div>
+        </form>
+
+        <div class="auth-demo-note">Accounts and ERP records are stored securely on the server database.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="sidebar">
+  <div class="brand">
+    <img class="sidebar-logo" src="assets/dolphin-dashboard-reference.png" alt="Dolphin Public School Magam logo">
+    <div class="school-name" id="sidebarSchoolName">Dolphin Public School Magam</div>
+    <div class="tag">School Administration</div>
+  </div>
+  <nav id="nav"></nav>
+  <div id="appUser">
+    <div class="user-summary">
+      <div id="appUserAvatar">A</div>
+      <div class="user-copy">
+        <div id="appUserName">Administrator</div>
+        <div id="appUserEmail"></div>
+        <div id="appUserRole" class="online-state">Administrator</div>
+      </div>
+    </div>
+    <button class="btn" id="logoutBtn">Log out</button>
+  </div>
+  <div class="sidebar-foot">Dolphin Public School Magam<br/>Parent & Staff Portal</div>
+</div>
+<div id="main">
+  <div id="topbar">
+    <h2 id="pagetitle">Dashboard</h2>
+    <div class="date mono" id="datestr"></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+
+// ---------- Backend Authentication ----------
+const AUTH_TOKEN_KEY = 'ledger-erp-token-v2';
+const AUTH_PROFILE_KEY = 'ledger-erp-profile-v2';
+
+function getToken(){ return localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY); }
+function getSession(){
+  try { return JSON.parse(localStorage.getItem(AUTH_PROFILE_KEY) || sessionStorage.getItem(AUTH_PROFILE_KEY) || 'null'); }
+  catch(e){ return null; }
+}
+function setSession(user, token, remember){
+  clearSession();
+  const store = remember ? localStorage : sessionStorage;
+  store.setItem(AUTH_TOKEN_KEY, token);
+  store.setItem(AUTH_PROFILE_KEY, JSON.stringify(user));
+}
+function clearSession(){
+  localStorage.removeItem(AUTH_TOKEN_KEY); sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(AUTH_PROFILE_KEY); sessionStorage.removeItem(AUTH_PROFILE_KEY);
+}
+async function api(path, options={}){
+  const headers = {'Content-Type':'application/json', ...(options.headers||{})};
+  const token = getToken();
+  if(token) headers.Authorization = 'Bearer '+token;
+  const res = await fetch(path, {...options, headers});
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function showAuthMessage(message,type='error'){
+  const el=document.getElementById('authMessage');
+  el.textContent=message; el.className='auth-message '+type;
+}
+function clearAuthMessage(){ const el=document.getElementById('authMessage'); el.textContent=''; el.className='auth-message'; }
+function showAuthView(view){
+  clearAuthMessage();
+  document.getElementById('loginForm').hidden = view!=='login';
+  document.getElementById('signupForm').hidden = view!=='signup';
+  document.getElementById('forgotForm').hidden = view!=='forgot';
+}
+function roleLabel(role){ return ({admin:'School Admin',teacher:'Teacher',accountant:'Accountant',librarian:'Librarian',student:'Student',parent:'Parent',super_admin:'Super Admin'})[role] || role; }
+function unlockApp(user){
+  document.body.classList.remove('auth-locked');
+  document.getElementById('appUserName').textContent = user.name || 'Administrator';
+  document.getElementById('appUserEmail').textContent = user.email || '';
+  document.getElementById('appUserRole').textContent = roleLabel(user.role || 'admin');
+  const avatar=document.getElementById('appUserAvatar');
+  if(avatar) avatar.textContent=initials(user.name||'Administrator');
+  if(user.school?.name){ DB.settings = {...DB.settings, schoolName:user.school.name}; applyERPSettings(); }
+}
+function lockApp(){
+  document.body.classList.add('auth-locked');
+  document.getElementById('loginForm').reset();
+  document.getElementById('signupForm').reset();
+  document.getElementById('forgotForm').reset();
+  showAuthView('login');
+}
+
+function initAuth(){
+  document.querySelectorAll('[data-auth-view]').forEach(a=>a.addEventListener('click',()=>showAuthView(a.dataset.authView)));
+  document.querySelectorAll('.toggle-password').forEach(btn=>btn.addEventListener('click',()=>{
+    const input=document.getElementById(btn.dataset.target);
+    input.type=input.type==='password'?'text':'password';
+    btn.textContent=input.type==='password'?'SHOW':'HIDE';
+  }));
+
+  document.getElementById('signupForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const schoolName=document.getElementById('signupSchool').value.trim();
+    const name=document.getElementById('signupName').value.trim();
+    const email=document.getElementById('signupEmail').value.trim().toLowerCase();
+    const password=document.getElementById('signupPassword').value;
+    const confirmPassword=document.getElementById('signupConfirm').value;
+    if(!schoolName || !name || !email || !password){ showAuthMessage('Please complete all required fields.'); return; }
+    if(password.length<6){ showAuthMessage('Password must contain at least 6 characters.'); return; }
+    if(password!==confirmPassword){ showAuthMessage('Passwords do not match.'); return; }
+    try{
+      await api('/api/auth/signup',{method:'POST',body:JSON.stringify({schoolName,name,email,password})});
+      document.getElementById('loginEmail').value=email;
+      document.getElementById('signupForm').reset();
+      showAuthView('login'); showAuthMessage('Account created successfully. You can now sign in.','success');
+    }catch(err){ showAuthMessage(err.message); }
+  });
+
+  document.getElementById('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const identifier=document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password=document.getElementById('loginPassword').value;
+    try{
+      const data=await api('/api/auth/login',{method:'POST',body:JSON.stringify({identifier,password})});
+      setSession(data.user,data.token,document.getElementById('rememberMe').checked);
+      clearAuthMessage(); unlockApp(data.user);
+      await loadAll(); applyERPSettings(); renderNav(); renderPage();
+    }catch(err){ showAuthMessage(err.message); }
+  });
+
+  document.getElementById('forgotForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=document.getElementById('forgotEmail').value.trim().toLowerCase();
+    const password=document.getElementById('forgotPassword').value;
+    if(password.length<6){ showAuthMessage('New password must contain at least 6 characters.'); return; }
+    try{
+      await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email,password})});
+      document.getElementById('loginEmail').value=email;
+      document.getElementById('forgotForm').reset();
+      showAuthView('login'); showAuthMessage('Password updated. Sign in with the new password.','success');
+    }catch(err){ showAuthMessage(err.message); }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click',()=>{
+    clearSession();
+    currentPage='dashboard';
+    clearAuthMessage();
+    lockApp();
+  });
+
+  const session=getSession();
+  if(session && getToken()) unlockApp(session); else lockApp();
+}
+
+// ---------- Storage helpers ----------
+const KEYS = {
+  students:'students', attendance:'attendance', fees:'fees',
+  exams:'exams', achievements:'achievements', staffTT:'staff-timetable', library:'library', transport:'transport', notifications:'notifications', settings:'settings'
+};
+let DB = {
+  students: [],
+  attendance: {}, // {date: {class: {studentId: 'P'|'A'|'L'}}}
+  fees: [],
+  exams: {exams:[], grades:[]},
+  staffTT: {staff:[], timetable:{}},
+  library: {books:[], issues:[]},
+  transport: {routes:[], vehicles:[]},
+  notifications: [],
+  settings: {}
+};
+
+async function loadAll(){
+  if(!getToken()) return;
+  try{
+    const data = await api('/api/state');
+    for(const k of Object.keys(KEYS)){
+      if(data[k] !== undefined && data[k] !== null) DB[k] = data[k];
+    }
+  }catch(e){
+    console.error('Could not load records from server:', e);
+    if(e.message.toLowerCase().includes('token')){ clearSession(); lockApp(); }
+  }
+}
+async function save(k){
+  try{
+    await api('/api/state/'+encodeURIComponent(k), {method:'PUT', body:JSON.stringify({value:DB[k]})});
+  }catch(e){
+    console.error('Save failed', k, e);
+    alert('Could not save to the server: '+e.message);
+  }
+}
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function fmtDate(d){ return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function classOptions(selected=''){ return Array.from({length:12},(_,i)=>`<option value="${i+1}" ${String(selected)===String(i+1)?'selected':''}>Class ${i+1}</option>`).join(''); }
+function canEdit(section){ const role=(getSession()||{}).role||'admin'; const map={students:['admin','super_admin'],attendance:['admin','teacher','super_admin'],fees:['admin','accountant','super_admin'],exams:['admin','teacher','super_admin'],achievements:['admin','teacher','super_admin'],library:['admin','librarian','super_admin'],transport:['admin','super_admin'],notifications:['admin','teacher','super_admin']}; return (map[section]||['admin','super_admin']).includes(role); }
+
+// ---------- Nav / routing ----------
+const PAGES = [
+  {id:'dashboard', label:'Dashboard', ic:'◆', roles:['admin','teacher','accountant','librarian','student','parent','super_admin']},
+  {id:'admissions', label:'Admissions', ic:'＋', roles:['admin','super_admin']},
+  {id:'students', label:'Students', ic:'✎', roles:['admin','teacher','accountant','super_admin']},
+  {id:'attendance', label:'Attendance', ic:'☑', roles:['admin','teacher','student','parent','super_admin']},
+  {id:'teachers', label:'Teachers', ic:'♟', roles:['admin','teacher','super_admin']},
+  {id:'timetable', label:'Timetable', ic:'▤', roles:['admin','teacher','student','parent','super_admin']},
+  {id:'exams', label:'Exams & Results', ic:'✓', roles:['admin','teacher','student','parent','super_admin']},
+  {id:'achievements', label:'Achievements', ic:'★', roles:['admin','teacher','student','parent','super_admin']},
+  {id:'fees', label:'Fees', ic:'₹', roles:['admin','accountant','student','parent','super_admin']},
+  {id:'library', label:'Library', ic:'▦', roles:['admin','librarian','student','teacher','super_admin']},
+  {id:'transport', label:'Transport', ic:'▣', roles:['admin','student','parent','super_admin']},
+  {id:'notifications', label:'Notifications', ic:'●', roles:['admin','teacher','student','parent','accountant','librarian','super_admin']},
+  {id:'users', label:'User Accounts', ic:'♙', roles:['admin','super_admin']},
+  {id:'reports', label:'Reports', ic:'▥', roles:['admin','accountant','super_admin']},
+  {id:'settings', label:'Settings', ic:'⚙', roles:['admin','super_admin']},
+  {id:'support', label:'Support', ic:'?', roles:['admin','teacher','accountant','librarian','student','parent','super_admin']},
+]
+let currentPage = 'dashboard';
+
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = '';
+  const role=(getSession()||{}).role||'admin';
+  PAGES.filter(p=>p.roles.includes(role)).forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'navtab' + (currentPage===p.id ? ' active':'');
+    div.innerHTML = `<span class="ic">${p.ic}</span><span>${p.label}</span>`;
+    div.onclick = ()=>{ currentPage = p.id; document.getElementById('pagetitle').textContent = p.label; renderNav(); renderPage(); };
+    nav.appendChild(div);
+  });
+}
+function renderPage(){
+  const c = document.getElementById('content');
+  c.innerHTML = '';
+  const fns = {
+    dashboard: renderDashboard, admissions: renderAdmissions, students: renderStudents,
+    attendance: renderAttendance, teachers: renderTeachers, timetable: renderTimetable,
+    exams: renderExams, fees: renderFees, library: renderLibrary, transport:renderTransport,
+    notifications:renderNotifications, users:renderUsers, reports: renderReports, settings: renderSettings, support: renderSupport
+  };
+  fns[currentPage](c);
+}
+document.getElementById('datestr').textContent = fmtDate(todayISO());
+
+// ---------- Modal helper ----------
+function openModal(title, fieldsHtml, onSubmit, submitLabel='Save'){
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal">
+    <h3>${title}</h3>
+    <div id="modalBody">${fieldsHtml}</div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">Cancel</button>
+      <button class="btn brass" id="modalSave">${submitLabel}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#modalCancel').onclick = ()=> overlay.remove();
+  overlay.querySelector('#modalSave').onclick = ()=>{
+    const ok = onSubmit(overlay);
+    if(ok !== false) overlay.remove();
+  };
+  return overlay;
+}
+
+
+
+// ========== ADMISSIONS ==========
+function renderAdmissions(c){
+  c.innerHTML = `<div class="card">
+    <div class="sectiontitle">Admissions Management</div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text-dim);">Create and manage new student admissions from one place.</p>
+    <button class="btn brass" onclick="currentPage='students';document.getElementById('pagetitle').textContent='Students';renderNav();renderPage();">+ Add New Admission</button>
+  </div>`;
+}
+
+// ========== TEACHERS ==========
+function renderTeachers(c){ renderStaff(c); }
+
+// ========== TIMETABLE ==========
+function renderTimetable(c){
+  c.innerHTML = `<div class="card">
+    <div class="sectiontitle">Class Timetable</div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text-dim);">Open the teacher and timetable workspace to create class schedules and assign periods.</p>
+    <button class="btn brass" onclick="renderStaff(document.getElementById('content'))">Open Timetable Manager</button>
+  </div>`;
+}
+
+// ========== REPORTS ==========
+function renderReports(c){
+  const paid=DB.fees.filter(f=>f.status==='Paid').length;
+  const pending=DB.fees.filter(f=>f.status==='Pending').length;
+  c.innerHTML = `<div class="row">
+    <div class="stat"><div class="n">${DB.students.length}</div><div class="l">Total Students</div></div>
+    <div class="stat"><div class="n">${DB.staffTT.staff.length}</div><div class="l">Total Teachers</div></div>
+    <div class="stat"><div class="n">${paid}</div><div class="l">Paid Fee Records</div></div>
+    <div class="stat"><div class="n">${pending}</div><div class="l">Pending Fee Records</div></div>
+  </div>
+  <div class="card" style="margin-top:16px;"><div class="sectiontitle">Reports Overview</div><div class="empty">Detailed printable reports can be added here.</div></div>`;
+}
+
+// ========== SETTINGS ==========
+function getERPSettings(){ return DB.settings || {}; }
+function applyERPSettings(){
+  const settings = getERPSettings();
+  const schoolName = settings.schoolName || 'Dolphin Public School Magam';
+  const shortName = settings.shortName || schoolName.replace(/\s*School\s*ERP\s*$/i,'').trim() + ' ERP';
+  const authName = document.getElementById('authSchoolName');
+  const sidebarName = document.getElementById('sidebarSchoolName');
+  if(authName) authName.textContent = schoolName;
+  if(sidebarName) sidebarName.textContent = shortName;
+  document.title = schoolName + ' — School ERP';
+}
+function renderSettings(c){
+  const settings = getERPSettings();
+  const schoolName = settings.schoolName || 'Dolphin Public School Magam';
+  const session = settings.academicSession || '2026-2027';
+  c.innerHTML = `<div class="card">
+    <div class="sectiontitle">ERP Settings</div>
+    <div class="field"><label>School Name</label><input id="settingSchoolName" value="${schoolName.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="width:100%;max-width:420px;"></div>
+    <div class="field"><label>Academic Session</label><input id="settingSession" value="${session.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="width:100%;max-width:420px;"></div>
+    <button class="btn brass" id="saveSettingsBtn">Save Settings</button>
+    <div id="settingsMessage" style="display:none;margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--sage-light);color:var(--sage);font-size:12.5px;max-width:420px;">Settings saved successfully to the server.</div>
+  </div>`;
+  c.querySelector('#saveSettingsBtn').onclick = async ()=>{
+    const newName = c.querySelector('#settingSchoolName').value.trim();
+    const newSession = c.querySelector('#settingSession').value.trim();
+    if(!newName){ alert('Please enter the school name.'); return; }
+    DB.settings = {schoolName:newName, academicSession:newSession};
+    await save('settings');
+    applyERPSettings();
+    const msg=c.querySelector('#settingsMessage');
+    msg.style.display='block';
+    setTimeout(()=>{ if(msg) msg.style.display='none'; },2500);
+  };
+}
+
+// ========== SUPPORT ==========
+function renderSupport(c){
+  c.innerHTML = `<div class="card">
+    <div class="sectiontitle">Support Module</div>
+    <h3 style="font-size:21px;color:var(--ink);margin-bottom:10px;">Need help with Dolphin Public School Magam ERP?</h3>
+    <p style="font-size:13px;line-height:1.8;color:var(--text-dim);">Contact the developer for technical support, feature requests, or assistance.</p>
+    <div style="margin-top:18px;font-size:14px;line-height:2;">
+      <div><strong>Designed by:</strong> Aijaz</div>
+      <div><strong>Phone:</strong> <a class="linklike" href="tel:6005186257">6005186257</a></div>
+      <div><strong>Email:</strong> <a class="linklike" href="mailto:loneaiju4@gmail.com">loneaiju4@gmail.com</a></div>
+    </div>
+  </div>`;
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard(c){
+  const totalStudents = DB.students.length;
+  const totalStaff = DB.staffTT.staff.length;
+  const pendingFees = DB.fees.filter(f=>f.status==='Pending').length;
+  const booksIssued = DB.library.issues.filter(i=>!i.returnDate).length;
+  const todayAtt = DB.attendance[todayISO()] || {};
+  let presentToday = 0, markedClasses = Object.keys(todayAtt).length;
+  Object.values(todayAtt).forEach(cls=> Object.values(cls).forEach(s=> { if(s==='P') presentToday++; }));
+
+  const session=getSession()||{};
+  c.innerHTML = `<div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,var(--ink),var(--ink-2));color:white;border:0"><div style="font-size:12px;color:#c8d2df">${roleLabel(session.role||'admin')} workspace</div><h3 style="font-size:24px;margin-top:4px">Welcome, ${session.name||'User'}</h3><div style="font-size:12px;color:#c8d2df;margin-top:4px">${session.school?.name||getERPSettings().schoolName||'Dolphin Public School Magam'} · Academic session ${getERPSettings().academicSession||'2026-2027'}</div></div>
+    <div class="row" style="margin-bottom:16px;">
+      <div class="stat"><div class="n">${totalStudents}</div><div class="l">Students Enrolled</div></div>
+      <div class="stat"><div class="n">${totalStaff}</div><div class="l">Staff Members</div></div>
+      <div class="stat"><div class="n">${pendingFees}</div><div class="l">Pending Fee Records</div></div>
+      <div class="stat"><div class="n">${booksIssued}</div><div class="l">Books Currently Issued</div></div>
+    </div>
+    <div class="row">
+      <div class="col card">
+        <div class="sectiontitle">Today's Attendance Snapshot</div>
+        ${markedClasses===0 ? `<div class="empty">No attendance marked yet today. <a class="linklike" onclick="currentPage='attendance';renderNav();renderPage();">Mark attendance →</a></div>`
+        : `<p style="font-size:13px;">${presentToday} students marked present across ${markedClasses} class${markedClasses>1?'es':''} today.</p>`}
+      </div>
+      <div class="col card">
+        <div class="sectiontitle">Fee Status</div>
+        ${DB.fees.length===0 ? `<div class="empty">No fee records yet. <a class="linklike" onclick="currentPage='fees';renderNav();renderPage();">Add fee record →</a></div>`
+        : `<p style="font-size:13px;">${DB.fees.filter(f=>f.status==='Paid').length} paid · ${pendingFees} pending out of ${DB.fees.length} records.</p>`}
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="sectiontitle">Recently Added Students</div>
+      ${renderStudentMiniTable(DB.students.slice(-5).reverse())}
+    </div>
+  `;
+}
+function renderStudentMiniTable(list){
+  if(list.length===0) return `<div class="empty">No students added yet.</div>`;
+  return `<table><thead><tr><th>Name</th><th>Class</th><th>Roll No.</th><th>Contact</th></tr></thead><tbody>
+    ${list.map(s=>`<tr><td>${s.name}</td><td>${s.cls}-${s.section}</td><td class="mono">${s.roll}</td><td>${s.contact||'—'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ========== STUDENTS ==========
+function renderStudents(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="toolbar">
+      ${canEdit('students')?'<button class="btn brass" id="addStudentBtn">+ Add Student</button>':''}
+      <label style="margin:0;">Class</label>
+      <select id="filterClass">${classOptions('1')}</select>
+      <input id="searchStudent" placeholder="Search by name..." style="width:200px;">
+    </div>
+    <div class="card"><div id="studentTableWrap"></div></div>
+  `;
+  c.appendChild(wrap);
+
+  function draw(){
+    const filterClass = wrap.querySelector('#filterClass').value;
+    const search = wrap.querySelector('#searchStudent').value.toLowerCase();
+    let list = DB.students.filter(s => (!filterClass || s.cls===filterClass) && (!search || s.name.toLowerCase().includes(search)));
+    const twrap = wrap.querySelector('#studentTableWrap');
+    if(list.length===0){ twrap.innerHTML = `<div class="empty">No students match. Add a student to get started.</div>`; return; }
+    twrap.innerHTML = `<table><thead><tr><th></th><th>Name</th><th>Class</th><th>Roll No.</th><th>Guardian Contact</th><th>Admitted</th><th></th></tr></thead>
+    <tbody>${list.map(s=>`<tr>
+      <td><div class="avatar">${initials(s.name)}</div></td>
+      <td>${s.name}</td><td>${s.cls}-${s.section}</td><td class="mono">${s.roll}</td>
+      <td>${s.contact||'—'}</td><td>${fmtDate(s.admitted)}</td>
+      <td><a class="linklike" data-id="${s.id}" data-act="del">Remove</a></td>
+    </tr>`).join('')}</tbody></table>`;
+    twrap.querySelectorAll('[data-act="del"]').forEach(el=>{
+      el.onclick = async ()=>{
+        if(!confirm('Remove this student record?')) return;
+        DB.students = DB.students.filter(s=>s.id!==el.dataset.id);
+        await save('students'); draw();
+      };
+    });
+  }
+  wrap.querySelector('#filterClass').onchange = draw;
+  wrap.querySelector('#searchStudent').oninput = draw;
+  if(canEdit('students')) wrap.querySelector('#addStudentBtn').onclick = ()=>{
+    openModal('Add Student', `
+      <div class="field"><label>Full Name</label><input id="f_name"></div>
+      <div class="grid2">
+        <div class="field"><label>Class</label><select id="f_cls">${classOptions()}</select></div>
+        <div class="field"><label>Section</label><select id="f_sec"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+      </div>
+      <div class="field"><label>Roll Number</label><input id="f_roll"></div>
+      <div class="field"><label>Guardian Contact</label><input id="f_contact"></div>
+      <div class="field"><label>Admission Date</label><input id="f_admit" type="date" value="${todayISO()}"></div>
+    `, async (overlay)=>{
+      const name = overlay.querySelector('#f_name').value.trim();
+      if(!name){ alert('Name is required.'); return false; }
+      DB.students.push({
+        id:uid(), name,
+        cls: overlay.querySelector('#f_cls').value.trim()||'—',
+        section: overlay.querySelector('#f_sec').value.trim()||'—',
+        roll: overlay.querySelector('#f_roll').value.trim()||'—',
+        contact: overlay.querySelector('#f_contact').value.trim(),
+        admitted: overlay.querySelector('#f_admit').value || todayISO()
+      });
+      await save('students'); draw();
+    });
+  };
+  draw();
+}
+
+// ========== ATTENDANCE ==========
+function renderAttendance(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="toolbar">
+      <label style="margin:0;">Date</label><input id="attDate" type="date" value="${todayISO()}">
+      <label style="margin:0;">Class</label><select id="attClass">${classOptions('1')}</select>
+      <label style="margin:0;">Section</label><select id="attSection"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+    </div>
+    <div class="card" id="attBody"></div>
+  `;
+  c.appendChild(wrap);
+  function draw(){
+    const date = wrap.querySelector('#attDate').value;
+    const cls = wrap.querySelector('#attClass').value;
+    const section = wrap.querySelector('#attSection').value;
+    const clsKey = cls+'-'+section;
+    const body = wrap.querySelector('#attBody');
+    const roster = DB.students.filter(s=>s.cls===cls && s.section===section);
+    if(roster.length===0){ body.innerHTML = `<div class="empty">No students in this class yet.</div>`; return; }
+    if(!DB.attendance[date]) DB.attendance[date] = {};
+    if(!DB.attendance[date][clsKey]) DB.attendance[date][clsKey] = {};
+    const rec = DB.attendance[date][clsKey];
+    body.innerHTML = `<table><thead><tr><th>Roll</th><th>Name</th><th>Status</th></tr></thead>
+    <tbody>${roster.map(s=>{
+      const st = rec[s.id] || 'P';
+      return `<tr><td class="mono">${s.roll}</td><td>${s.name}</td><td>
+        <select data-sid="${s.id}" class="attSelect">
+          <option value="P" ${st==='P'?'selected':''}>Present</option>
+          <option value="A" ${st==='A'?'selected':''}>Absent</option>
+          <option value="L" ${st==='L'?'selected':''}>Leave</option>
+        </select>
+      </td></tr>`;
+    }).join('')}</tbody></table>
+    ${canEdit('attendance')?'<div style="margin-top:14px;"><button class="btn brass" id="saveAtt">Save Attendance</button></div>':'<div class="notice" style="margin-top:14px">Attendance is read-only for your account.</div>'}`;
+    if(canEdit('attendance')) body.querySelector('#saveAtt').onclick = async ()=>{
+      body.querySelectorAll('.attSelect').forEach(sel=>{ rec[sel.dataset.sid] = sel.value; });
+      await save('attendance');
+      alert('Attendance saved for '+fmtDate(date)+', '+clsKey+'.');
+    };
+  }
+  wrap.querySelector('#attDate').onchange = draw;
+  wrap.querySelector('#attClass').onchange = draw;
+  wrap.querySelector('#attSection').onchange = draw;
+  draw();
+}
+
+// ========== FEES ==========
+function renderFees(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="toolbar"><button class="btn brass" id="addFeeBtn">+ Add Fee Record</button></div>
+    <div class="card"><div id="feeWrap"></div></div>
+  `;
+  c.appendChild(wrap);
+  function studentName(id){ const s=DB.students.find(x=>x.id===id); return s? s.name+' ('+s.cls+'-'+s.section+')' : 'Unknown'; }
+  function draw(){
+    const t = wrap.querySelector('#feeWrap');
+    if(DB.fees.length===0){ t.innerHTML = `<div class="empty">No fee records yet.</div>`; return; }
+    t.innerHTML = `<table><thead><tr><th>Student</th><th>Term</th><th>Amount</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>${DB.fees.map(f=>`<tr>
+      <td>${studentName(f.studentId)}</td><td>${f.term}</td><td class="mono">${f.amount}</td><td>${fmtDate(f.due)}</td>
+      <td><span class="pill ${f.status==='Paid'?'green':'amber'}">${f.status}</span></td>
+      <td>${f.status!=='Paid' ? `<a class="linklike" data-id="${f.id}" data-act="pay">Mark Paid</a>` : ''}</td>
+    </tr>`).join('')}</tbody></table>`;
+    t.querySelectorAll('[data-act="pay"]').forEach(el=>{
+      el.onclick = async ()=>{
+        const rec = DB.fees.find(f=>f.id===el.dataset.id);
+        rec.status = 'Paid'; rec.paidDate = todayISO();
+        await save('fees'); draw();
+      };
+    });
+  }
+  wrap.querySelector('#addFeeBtn').onclick = ()=>{
+    if(DB.students.length===0){ alert('Add students first.'); return; }
+    openModal('Add Fee Record', `
+      <div class="field"><label>Student</label><select id="f_sid">${DB.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}-${s.section})</option>`).join('')}</select></div>
+      <div class="field"><label>Term / Description</label><input id="f_term" placeholder="e.g. Term 1 Tuition"></div>
+      <div class="grid2">
+        <div class="field"><label>Amount</label><input id="f_amt" type="number"></div>
+        <div class="field"><label>Due Date</label><input id="f_due" type="date" value="${todayISO()}"></div>
+      </div>
+    `, async(overlay)=>{
+      const amt = overlay.querySelector('#f_amt').value;
+      if(!amt){ alert('Amount is required.'); return false; }
+      DB.fees.push({id:uid(), studentId:overlay.querySelector('#f_sid').value, term:overlay.querySelector('#f_term').value||'Fee', amount:amt, due:overlay.querySelector('#f_due').value, status:'Pending'});
+      await save('fees'); draw();
+    });
+  };
+  draw();
+}
+
+// ========== EXAMS & GRADES ==========
+function renderExams(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="toolbar">
+      <button class="btn brass" id="addExamBtn">+ Add Exam</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;"><div class="sectiontitle">Exams</div><div id="examList"></div></div>
+    <div class="card"><div class="sectiontitle">Enter / View Grades</div><div id="gradeArea"></div></div>
+  `;
+  c.appendChild(wrap);
+  let selectedExam = DB.exams.exams[0]?.id || '';
+
+  function drawExamList(){
+    const el = wrap.querySelector('#examList');
+    if(DB.exams.exams.length===0){ el.innerHTML = `<div class="empty">No exams scheduled yet.</div>`; return; }
+    el.innerHTML = `<table><thead><tr><th>Exam</th><th>Class</th><th>Date</th><th></th></tr></thead>
+    <tbody>${DB.exams.exams.map(ex=>`<tr>
+      <td><a class="linklike" data-id="${ex.id}" data-act="pick">${ex.name}</a></td>
+      <td>${ex.cls}</td><td>${fmtDate(ex.date)}</td>
+      <td><a class="linklike" data-id="${ex.id}" data-act="del">Remove</a></td>
+    </tr>`).join('')}</tbody></table>`;
+    el.querySelectorAll('[data-act="pick"]').forEach(a=> a.onclick = ()=>{ selectedExam = a.dataset.id; drawGradeArea(); });
+    el.querySelectorAll('[data-act="del"]').forEach(a=> a.onclick = async ()=>{
+      if(!confirm('Remove this exam and its grades?')) return;
+      DB.exams.grades = DB.exams.grades.filter(g=>g.examId!==a.dataset.id);
+      DB.exams.exams = DB.exams.exams.filter(ex=>ex.id!==a.dataset.id);
+      if(selectedExam===a.dataset.id) selectedExam = DB.exams.exams[0]?.id||'';
+      await save('exams'); drawExamList(); drawGradeArea();
+    });
+  }
+  function drawGradeArea(){
+    const el = wrap.querySelector('#gradeArea');
+    const exam = DB.exams.exams.find(e=>e.id===selectedExam);
+    if(!exam){ el.innerHTML = `<div class="empty">Select or add an exam to enter grades.</div>`; return; }
+    const roster = DB.students.filter(s=>s.cls===exam.cls);
+    if(roster.length===0){ el.innerHTML = `<div class="empty">No students found in class ${exam.cls}.</div>`; return; }
+    el.innerHTML = `<p style="font-size:13px;color:var(--text-dim);margin-bottom:10px;">${exam.name} — Class ${exam.cls}</p>
+    <table><thead><tr><th>Student</th><th>Subject</th><th>Marks</th><th>Out of</th></tr></thead>
+    <tbody>${roster.map(s=>{
+      const g = DB.exams.grades.find(x=>x.examId===exam.id && x.studentId===s.id) || {};
+      return `<tr><td>${s.name}</td>
+        <td><input data-sid="${s.id}" data-f="subject" value="${g.subject||''}" placeholder="Subject" style="width:110px;"></td>
+        <td><input data-sid="${s.id}" data-f="marks" value="${g.marks||''}" type="number" style="width:70px;"></td>
+        <td><input data-sid="${s.id}" data-f="max" value="${g.max||100}" type="number" style="width:70px;"></td>
+      </tr>`;
+    }).join('')}</tbody></table>
+    <div style="margin-top:14px;"><button class="btn brass" id="saveGrades">Save Grades</button></div>`;
+    el.querySelector('#saveGrades').onclick = async ()=>{
+      roster.forEach(s=>{
+        const subject = el.querySelector(`input[data-sid="${s.id}"][data-f="subject"]`).value;
+        const marks = el.querySelector(`input[data-sid="${s.id}"][data-f="marks"]`).value;
+        const max = el.querySelector(`input[data-sid="${s.id}"][data-f="max"]`).value;
+        let g = DB.exams.grades.find(x=>x.examId===exam.id && x.studentId===s.id);
+        if(!g){ g = {examId:exam.id, studentId:s.id}; DB.exams.grades.push(g); }
+        g.subject = subject; g.marks = marks; g.max = max;
+      });
+      await save('exams');
+      alert('Grades saved.');
+    };
+  }
+  wrap.querySelector('#addExamBtn').onclick = ()=>{
+    const classes = [...new Set(DB.students.map(s=>s.cls))].sort();
+    openModal('Add Exam', `
+      <div class="field"><label>Exam Name</label><input id="e_name" placeholder="e.g. Mid-Term Exam"></div>
+      <div class="field"><label>Class</label><input id="e_cls" list="clsList" placeholder="e.g. 8">
+        <datalist id="clsList">${classes.map(cl=>`<option value="${cl}">`).join('')}</datalist>
+      </div>
+      <div class="field"><label>Date</label><input id="e_date" type="date" value="${todayISO()}"></div>
+    `, async(overlay)=>{
+      const name = overlay.querySelector('#e_name').value.trim();
+      const cls = overlay.querySelector('#e_cls').value.trim();
+      if(!name||!cls){ alert('Exam name and class are required.'); return false; }
+      const id = uid();
+      DB.exams.exams.push({id, name, cls, date:overlay.querySelector('#e_date').value});
+      selectedExam = id;
+      await save('exams'); drawExamList(); drawGradeArea();
+    });
+  };
+  drawExamList(); drawGradeArea();
+}
+
+// ========== STAFF & TIMETABLE ==========
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+function renderStaff(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="row" style="align-items:flex-start;">
+      <div class="col card">
+        <div class="toolbar" style="margin-bottom:10px;"><div class="sectiontitle" style="margin:0;">Staff Directory</div></div>
+        <button class="btn brass sm" id="addStaffBtn" style="margin-bottom:10px;">+ Add Staff</button>
+        <div id="staffList"></div>
+      </div>
+      <div class="col card" style="flex:2;">
+        <div class="sectiontitle">Weekly Timetable</div>
+        <div class="toolbar"><label style="margin:0;">Class</label><input id="ttClass" placeholder="e.g. 8-A" style="width:120px;"></div>
+        <div id="ttArea"></div>
+      </div>
+    </div>
+  `;
+  c.appendChild(wrap);
+  function drawStaff(){
+    const el = wrap.querySelector('#staffList');
+    if(DB.staffTT.staff.length===0){ el.innerHTML = `<div class="empty">No staff added yet.</div>`; return; }
+    el.innerHTML = DB.staffTT.staff.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">
+      <div><div style="font-weight:600;font-size:13px;">${s.name}</div><div style="font-size:11.5px;color:var(--text-dim);">${s.subject} · ${s.contact||'—'}</div></div>
+      <a class="linklike" data-id="${s.id}">Remove</a>
+    </div>`).join('');
+    el.querySelectorAll('a.linklike').forEach(a=> a.onclick = async ()=>{
+      DB.staffTT.staff = DB.staffTT.staff.filter(s=>s.id!==a.dataset.id);
+      await save('staffTT'); drawStaff();
+    });
+  }
+  wrap.querySelector('#addStaffBtn').onclick = ()=>{
+    openModal('Add Staff Member', `
+      <div class="field"><label>Name</label><input id="s_name"></div>
+      <div class="field"><label>Subject / Role</label><input id="s_subj"></div>
+      <div class="field"><label>Contact</label><input id="s_contact"></div>
+    `, async(overlay)=>{
+      const name = overlay.querySelector('#s_name').value.trim();
+      if(!name){ alert('Name required.'); return false; }
+      DB.staffTT.staff.push({id:uid(), name, subject:overlay.querySelector('#s_subj').value, contact:overlay.querySelector('#s_contact').value});
+      await save('staffTT'); drawStaff();
+    });
+  };
+  function drawTT(){
+    const clsKey = wrap.querySelector('#ttClass').value.trim();
+    const el = wrap.querySelector('#ttArea');
+    if(!clsKey){ el.innerHTML = `<div class="empty">Enter a class (e.g. 8-A) to view or edit its timetable.</div>`; return; }
+    if(!DB.staffTT.timetable[clsKey]) DB.staffTT.timetable[clsKey] = {};
+    const tt = DB.staffTT.timetable[clsKey];
+    el.innerHTML = `<table><thead><tr><th>Day</th><th>Periods (Time — Subject — Teacher)</th><th></th></tr></thead>
+    <tbody>${DAYS.map(d=>{
+      const periods = tt[d]||[];
+      return `<tr><td style="font-weight:600;">${d}</td><td>
+        ${periods.length===0 ? '<span style="color:var(--text-dim);font-size:12px;">No periods</span>' :
+          periods.map((p,i)=>`<span class="pill gray" style="margin:2px 4px 2px 0;">${p.time} · ${p.subject} · ${p.teacher}</span>`).join('')}
+      </td><td><a class="linklike" data-day="${d}">+ Add Period</a></td></tr>`;
+    }).join('')}</tbody></table>`;
+    el.querySelectorAll('a.linklike').forEach(a=>{
+      a.onclick = ()=>{
+        openModal('Add Period — '+a.dataset.day, `
+          <div class="field"><label>Time</label><input id="p_time" placeholder="e.g. 9:00–9:45"></div>
+          <div class="field"><label>Subject</label><input id="p_subj"></div>
+          <div class="field"><label>Teacher</label><input id="p_teach" list="staffNames"></div>
+          <datalist id="staffNames">${DB.staffTT.staff.map(s=>`<option value="${s.name}">`).join('')}</datalist>
+        `, async(overlay)=>{
+          if(!tt[a.dataset.day]) tt[a.dataset.day]=[];
+          tt[a.dataset.day].push({time:overlay.querySelector('#p_time').value, subject:overlay.querySelector('#p_subj').value, teacher:overlay.querySelector('#p_teach').value});
+          await save('staffTT'); drawTT();
+        });
+      };
+    });
+  }
+  wrap.querySelector('#ttClass').oninput = drawTT;
+  drawStaff(); drawTT();
+}
+
+// ========== LIBRARY ==========
+function renderLibrary(c){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div class="row" style="align-items:flex-start;">
+      <div class="col card">
+        <div class="toolbar" style="margin-bottom:8px;"><div class="sectiontitle" style="margin:0;">Book Catalog</div></div>
+        <button class="btn brass sm" id="addBookBtn" style="margin-bottom:10px;">+ Add Book</button>
+        <div id="bookList"></div>
+      </div>
+      <div class="col card" style="flex:1.3;">
+        <div class="toolbar" style="margin-bottom:8px;"><div class="sectiontitle" style="margin:0;">Issued Books</div></div>
+        <button class="btn brass sm" id="issueBtn" style="margin-bottom:10px;">+ Issue Book</button>
+        <div id="issueList"></div>
+      </div>
+    </div>
+  `;
+  c.appendChild(wrap);
+  function drawBooks(){
+    const el = wrap.querySelector('#bookList');
+    if(DB.library.books.length===0){ el.innerHTML = `<div class="empty">No books catalogued yet.</div>`; return; }
+    el.innerHTML = `<table><thead><tr><th>Title</th><th>Author</th><th>Available</th><th></th></tr></thead>
+    <tbody>${DB.library.books.map(b=>`<tr><td>${b.title}</td><td>${b.author}</td>
+      <td><span class="pill ${b.available>0?'green':'red'}">${b.available}/${b.total}</span></td>
+      <td><a class="linklike" data-id="${b.id}">Remove</a></td></tr>`).join('')}</tbody></table>`;
+    el.querySelectorAll('a.linklike').forEach(a=> a.onclick = async ()=>{
+      DB.library.books = DB.library.books.filter(b=>b.id!==a.dataset.id);
+      await save('library'); drawBooks();
+    });
+  }
+  function drawIssues(){
+    const el = wrap.querySelector('#issueList');
+    const active = DB.library.issues.filter(i=>!i.returnDate);
+    if(active.length===0){ el.innerHTML = `<div class="empty">No books currently issued.</div>`; return; }
+    el.innerHTML = active.map(i=>{
+      const book = DB.library.books.find(b=>b.id===i.bookId);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">
+        <div><div style="font-weight:600;font-size:13px;">${book?book.title:'Unknown'}</div>
+        <div style="font-size:11.5px;color:var(--text-dim);">To ${i.borrower} · due ${fmtDate(i.due)}</div></div>
+        <a class="linklike" data-id="${i.id}">Mark Returned</a>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('a.linklike').forEach(a=> a.onclick = async ()=>{
+      const issue = DB.library.issues.find(i=>i.id===a.dataset.id);
+      issue.returnDate = todayISO();
+      const book = DB.library.books.find(b=>b.id===issue.bookId);
+      if(book) book.available = Math.min(book.total, book.available+1);
+      await save('library'); drawBooks(); drawIssues();
+    });
+  }
+  wrap.querySelector('#addBookBtn').onclick = ()=>{
+    openModal('Add Book', `
+      <div class="field"><label>Title</label><input id="b_title"></div>
+      <div class="field"><label>Author</label><input id="b_author"></div>
+      <div class="field"><label>Copies</label><input id="b_copies" type="number" value="1"></div>
+    `, async(overlay)=>{
+      const title = overlay.querySelector('#b_title').value.trim();
+      if(!title){ alert('Title required.'); return false; }
+      const total = parseInt(overlay.querySelector('#b_copies').value)||1;
+      DB.library.books.push({id:uid(), title, author:overlay.querySelector('#b_author').value, total, available:total});
+      await save('library'); drawBooks();
+    });
+  };
+  wrap.querySelector('#issueBtn').onclick = ()=>{
+    const avail = DB.library.books.filter(b=>b.available>0);
+    if(avail.length===0){ alert('No available copies to issue. Add books first.'); return; }
+    openModal('Issue Book', `
+      <div class="field"><label>Book</label><select id="i_book">${avail.map(b=>`<option value="${b.id}">${b.title} (${b.available} available)</option>`).join('')}</select></div>
+      <div class="field"><label>Borrower Name</label><input id="i_borrower" list="borrowerNames">
+        <datalist id="borrowerNames">${DB.students.map(s=>`<option value="${s.name}">`).join('')}${DB.staffTT.staff.map(s=>`<option value="${s.name}">`).join('')}</datalist>
+      </div>
+      <div class="field"><label>Due Date</label><input id="i_due" type="date"></div>
+    `, async(overlay)=>{
+      const bid = overlay.querySelector('#i_book').value;
+      const borrower = overlay.querySelector('#i_borrower').value.trim();
+      if(!borrower){ alert('Borrower name required.'); return false; }
+      const book = DB.library.books.find(b=>b.id===bid);
+      book.available -= 1;
+      DB.library.issues.push({id:uid(), bookId:bid, borrower, issueDate:todayISO(), due:overlay.querySelector('#i_due').value||todayISO(), returnDate:null});
+      await save('library'); drawBooks(); drawIssues();
+    });
+  };
+  drawBooks(); drawIssues();
+}
+
+
+// ========== ACHIEVEMENTS ==========
+function renderAchievements(c){
+  const editable=canEdit('achievements');
+  c.innerHTML=`<div class="toolbar">${editable?'<button class="btn brass" id="addAchievement">+ Add Achievement</button>':''}</div><div class="card"><div class="sectiontitle">Student Achievements</div><div id="achievementList"></div></div>`;
+  function draw(){
+    const rows=[...(DB.achievements||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    c.querySelector('#achievementList').innerHTML=rows.length?rows.map(a=>{const st=DB.students.find(s=>s.id===a.studentId);return `<div class="achievement-card"><div style="display:flex;justify-content:space-between;gap:12px"><strong>★ ${a.title}</strong><span class="mono" style="font-size:10px;color:var(--text-dim)">${fmtDate(a.date)}</span></div><div style="font-size:12px;color:var(--text-dim);margin:6px 0">${st?`${st.name} · ${st.cls}-${st.section}`:'Student record unavailable'}</div><div>${a.description||''}</div></div>`}).join(''):'<div class="empty">No achievements recorded yet.</div>';
+  }
+  if(editable)c.querySelector('#addAchievement').onclick=()=>openModal('Add Student Achievement',`<div class="field"><label>Student</label><select id="a_student"><option value="">Select student</option>${DB.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}-${s.section})</option>`).join('')}</select></div><div class="field"><label>Achievement Title</label><input id="a_title" placeholder="Science Olympiad Winner"></div><div class="field"><label>Date</label><input id="a_date" type="date" value="${todayISO()}"></div><div class="field"><label>Description</label><textarea id="a_desc" style="width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:6px"></textarea></div>`,async o=>{const studentId=o.querySelector('#a_student').value,title=o.querySelector('#a_title').value.trim();if(!studentId||!title){alert('Student and achievement title are required.');return false;}DB.achievements.push({id:uid(),studentId,title,date:o.querySelector('#a_date').value||todayISO(),description:o.querySelector('#a_desc').value.trim()});await save('achievements');draw();});
+  draw();
+}
+
+// ========== TRANSPORT ==========
+function renderTransport(c){
+  const editable=canEdit('transport');
+  const wrap=document.createElement('div');
+  wrap.innerHTML=`<div class="row" style="align-items:flex-start;">
+    <div class="col card"><div class="sectiontitle">Routes</div>${editable?'<button class="btn brass sm" id="addRoute">+ Add Route</button>':''}<div id="routeList" style="margin-top:10px;"></div></div>
+    <div class="col card"><div class="sectiontitle">Vehicles</div>${editable?'<button class="btn brass sm" id="addVehicle">+ Add Vehicle</button>':''}<div id="vehicleList" style="margin-top:10px;"></div></div>
+  </div>`;
+  c.appendChild(wrap);
+  function draw(){
+    const routes=DB.transport.routes||[], vehicles=DB.transport.vehicles||[];
+    wrap.querySelector('#routeList').innerHTML=routes.length?routes.map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><strong>${r.name}</strong><div style="font-size:12px;color:var(--text-dim)">${r.stops||'No stops entered'} · ${r.driver||'Driver unassigned'}</div></div>`).join(''):'<div class="empty">No routes added.</div>';
+    wrap.querySelector('#vehicleList').innerHTML=vehicles.length?vehicles.map(v=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><strong>${v.number}</strong><div style="font-size:12px;color:var(--text-dim)">${v.type||'School vehicle'} · Capacity ${v.capacity||'—'}</div></div>`).join(''):'<div class="empty">No vehicles added.</div>';
+  }
+  if(editable){
+    wrap.querySelector('#addRoute').onclick=()=>openModal('Add Transport Route',`<div class="field"><label>Route Name</label><input id="r_name"></div><div class="field"><label>Stops</label><input id="r_stops" placeholder="Stop 1, Stop 2, Stop 3"></div><div class="field"><label>Driver</label><input id="r_driver"></div>`,async o=>{const name=o.querySelector('#r_name').value.trim();if(!name){alert('Route name required.');return false;}DB.transport.routes.push({id:uid(),name,stops:o.querySelector('#r_stops').value,driver:o.querySelector('#r_driver').value});await save('transport');draw();});
+    wrap.querySelector('#addVehicle').onclick=()=>openModal('Add Vehicle',`<div class="field"><label>Registration Number</label><input id="v_number"></div><div class="field"><label>Vehicle Type</label><input id="v_type" placeholder="Bus / Van"></div><div class="field"><label>Capacity</label><input id="v_capacity" type="number"></div>`,async o=>{const number=o.querySelector('#v_number').value.trim();if(!number){alert('Registration number required.');return false;}DB.transport.vehicles.push({id:uid(),number,type:o.querySelector('#v_type').value,capacity:o.querySelector('#v_capacity').value});await save('transport');draw();});
+  }
+  draw();
+}
+
+// ========== NOTIFICATIONS ==========
+function renderNotifications(c){
+  const editable=canEdit('notifications');
+  c.innerHTML=`<div class="toolbar">${editable?'<button class="btn brass" id="newNotice">+ New Notice</button>':''}</div><div class="card"><div class="sectiontitle">School Notifications</div><div id="noticeList"></div></div>`;
+  function draw(){
+    const list=[...(DB.notifications||[])].reverse();
+    c.querySelector('#noticeList').innerHTML=list.length?list.map(n=>`<article style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:12px"><strong>${n.title}</strong><span class="mono" style="font-size:10px;color:var(--text-dim)">${fmtDate(n.date)}</span></div><p style="font-size:13px;line-height:1.6;margin:7px 0 0;color:var(--text-dim)">${n.message}</p><span class="pill gray" style="margin-top:8px">${n.audience}</span></article>`).join(''):'<div class="empty">No notifications published.</div>';
+  }
+  if(editable)c.querySelector('#newNotice').onclick=()=>openModal('Publish Notification',`<div class="field"><label>Title</label><input id="n_title"></div><div class="field"><label>Audience</label><select id="n_audience"><option>All Users</option><option>Teachers</option><option>Students</option><option>Parents</option></select></div><div class="field"><label>Message</label><textarea id="n_message" style="width:100%;min-height:110px;padding:10px;border:1px solid var(--line);border-radius:6px"></textarea></div>`,async o=>{const title=o.querySelector('#n_title').value.trim(),message=o.querySelector('#n_message').value.trim();if(!title||!message){alert('Title and message required.');return false;}DB.notifications.push({id:uid(),title,message,audience:o.querySelector('#n_audience').value,date:todayISO()});await save('notifications');draw();},'Publish');
+  draw();
+}
+
+// ========== USER & ROLE MANAGEMENT ==========
+async function renderUsers(c){
+  c.innerHTML=`<div class="toolbar"><button class="btn brass" id="addUser">+ Add User Account</button></div><div class="card"><div class="sectiontitle">Role-based Accounts</div><div class="notice">Create separate secure accounts for administrators, teachers, accountants, librarians, students, and parents. Student and parent accounts can be linked to one student record.</div><div id="usersList"><div class="empty">Loading accounts…</div></div></div>`;
+  async function draw(){
+    try{
+      const users=await api('/api/users');
+      c.querySelector('#usersList').innerHTML=`<table><thead><tr><th>Name</th><th>Email / Phone</th><th>Role</th><th>Created</th><th></th></tr></thead><tbody>${users.map(u=>`<tr><td>${u.name}</td><td>${u.phone||u.email}</td><td><span class="pill gray">${roleLabel(u.role)}</span></td><td>${fmtDate(u.created_at)}</td><td>${u.id!==(getSession()||{}).id?`<a class="linklike" data-user="${u.id}">Remove</a>`:''}</td></tr>`).join('')}</tbody></table>`;
+      c.querySelectorAll('[data-user]').forEach(a=>a.onclick=async()=>{if(!confirm('Remove this user account?'))return;try{await api('/api/users/'+a.dataset.user,{method:'DELETE'});draw();}catch(e){alert(e.message);}});
+    }catch(e){c.querySelector('#usersList').innerHTML=`<div class="empty">${e.message}</div>`;}
+  }
+  c.querySelector('#addUser').onclick=()=>openModal('Create User Account',`<div class="field"><label>Full Name</label><input id="u_name"></div><div class="field"><label>Email (optional for Parent)</label><input id="u_email" type="email"></div><div class="field"><label>Parent Phone Number</label><input id="u_phone" type="tel" placeholder="10-digit phone number"></div><div class="field"><label>Temporary Password</label><input id="u_password" type="password" placeholder="Minimum 6 characters"></div><div class="field"><label>Role</label><select id="u_role"><option value="teacher">Teacher</option><option value="accountant">Accountant</option><option value="librarian">Librarian</option><option value="student">Student</option><option value="parent">Parent</option><option value="admin">School Admin</option></select></div><div class="field"><label>Linked Student (for Student/Parent)</label><select id="u_student"><option value="">Not linked</option>${DB.students.map(s=>`<option value="${s.id}">${s.name} (${s.cls}-${s.section})</option>`).join('')}</select></div>`,async o=>{try{await api('/api/users',{method:'POST',body:JSON.stringify({name:o.querySelector('#u_name').value,email:o.querySelector('#u_email').value,phone:o.querySelector('#u_phone').value,password:o.querySelector('#u_password').value,role:o.querySelector('#u_role').value,linkedStudentId:o.querySelector('#u_student').value})});await draw();}catch(e){alert(e.message);return false;}});
+  draw();
+}
+
+// ---------- Init ----------
+async function init(){
+  applyERPSettings();
+  initAuth();
+  document.getElementById('content').innerHTML = `<div class="empty">Loading school records…</div>`;
+  await loadAll();
+  renderNav();
+  renderPage();
+}
+init();
+</script>
+
+</body>
+</html>
